@@ -4,6 +4,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initFadeIn();
   initCookieConsent();
   initQuoteForm();
+  initReferenceGallery();
 });
 
 function initNavbar() {
@@ -161,7 +162,7 @@ function initCookieConsent() {
   try {
     savedConsent = localStorage.getItem(consentKey);
   } catch (error) {
-    // When storage is unavailable, keep analytics disabled and show the consent banner.
+    
   }
 
   if (analyticsCheckbox) analyticsCheckbox.checked = savedConsent === "all";
@@ -256,4 +257,124 @@ function initQuoteForm() {
       }
     }
   });
+}
+
+
+function initReferenceGallery() {
+  const categories = document.getElementById("referenceCategories");
+  const panel = document.getElementById("referenceGalleryPanel");
+  const title = document.getElementById("referenceGalleryTitle");
+  const photoGrid = document.getElementById("referencePhotoGrid");
+  const back = document.getElementById("referenceBack");
+  const lightbox = document.getElementById("referenceLightbox");
+  if (!categories || !panel || !photoGrid) return;
+
+  const galleries = {
+    elosztok: {
+      title: "Lakáselosztók és védelem",
+      photos: [
+        ["elosztok-es-vedelem/kesz_eloszto_01.jpeg", "Lakáselosztó – elkészült munka"],
+        ["elosztok-es-vedelem/kesz_eloszto_02.jpeg", "Lakáselosztó – elkészült munka"],
+        ["elosztok-es-vedelem/kesz_eloszto_03.PNG", "Lakáselosztó – elkészült munka"],
+        ["elosztok-es-vedelem/kesz_eloszto_belulrol_01.jpeg", "Elosztótábla - belső kialakítása"],
+        ["elosztok-es-vedelem/kesz_eloszto_leegett.PNG", "Elosztótábla - belső kialakítás"],
+        ["elosztok-es-vedelem/eloszto_javitas_02.jpeg", "Elosztótábla - javítás előtt"],
+        ["elosztok-es-vedelem/takolt_eloszto.PNG", "Régi elosztótábla - javítás előtt"],
+        ["elosztok-es-vedelem/takolt_eloszto_02.PNG", "Régi elosztótábla - javítás előtt"],
+        ["elosztok-es-vedelem/takolt_eloszto_egyben.PNG", "Lakáselosztó - javítás előtt"],
+        ["elosztok-es-vedelem/regi_eloszto.jpeg", "Régi lakáselosztó"],
+        ["elosztok-es-vedelem/regi_eloszto_02.jpeg", "Régi elosztótábla"],
+        ["elosztok-es-vedelem/regi_modi_eloszto.PNG", "Régebbi típusú elosztó"],
+        ["elosztok-es-vedelem/regi_mosi_eloszto_01.PNG", "Régebbi elosztótábla - javítás előtt"],
+        ["elosztok-es-vedelem/regebbi_eloszto.PNG", "Korábbi elosztókialakítás"],
+        ["elosztok-es-vedelem/elavult_eloszto.PNG", "Elavult elektromos elosztó"],
+        ["elosztok-es-vedelem/elavult_eloszto_02.PNG", "Elavult elosztótábla – belső kialakítás"],
+        ["elosztok-es-vedelem/oskovulet_eloszto.PNG", "Régi elosztótábla – belső kialakítás"],
+        ["elosztok-es-vedelem/rossz_eloszto.PNG", "Korábbi elosztó - zsúfolt kialakítás"],
+        ["elosztok-es-vedelem/rossz_eloszto_01.PNG", "Régebbi elosztótábla – belső kialakítás"],
+        ["elosztok-es-vedelem/kulso_elavult.PNG","Kültéri elosztó – átláthatatlan kialakítás"],
+        ["elosztok-es-vedelem/kezdeti_eloszto.jpeg", "Elosztótábla - javítás előtt"],
+      ]
+    },
+    szerelvenyezes: {
+      title: "Szerelvényezés",
+      photos: [
+        ["szerelvenyezes/dugaszoloaljzat_01.jpeg", "Bekötetlen kábel aljzatban - szerelés előtt"],
+        ["szerelvenyezes/led_kesz.PNG", "LED-világítás – felszerelés után"],
+        ["szerelvenyezes/led_kesz_02.PNG", "LED-világítás – felszerelés után"],
+        ["szerelvenyezes/lampa_csatorna.PNG", "Lámpa - felszerelés után"],
+        ["szerelvenyezes/lampa_pacival.PNG", "Lámpatest – felszerelés után"],
+      ]
+    },
+    halozat: {
+      title: "Hálózatfelújítás",
+      photos: [
+        ["halozatfelujitas/begyurt_kabelek.PNG", "Régi vezetékek"],  
+        ["halozatfelujitas/begyurt_kabelek_02.PNG", "Régi vezetékek"],
+        ["halozatfelujitas/leegett_kabel.PNG", "Leégett elektromos vezeték"],
+        ["halozatfelujitas/leegett_kabel_01.PNG", "Leégett elektromos vezeték"],
+        ["halozatfelujitas/leegett_kabel_02.PNG", "Leégett kábel – javítás előtt"],
+        ["halozatfelujitas/eloszto_vezetekek.jpeg", "Elektromos vezetékek az elosztóban"],
+        ["halozatfelujitas/eloszto_javitas kozben_01.jpeg", "Elosztó - javítás közben"]
+      ]
+    }
+  };
+
+  const openCategory = key => {
+    const gallery = galleries[key];
+    if (!gallery) return;
+    title.textContent = gallery.title;
+    photoGrid.replaceChildren();
+    gallery.photos.forEach(([filename, caption]) => {
+      const figure = document.createElement("figure");
+      figure.className = "reference-photo";
+      const button = document.createElement("button");
+      button.className = "reference-photo-button";
+      button.type = "button";
+      button.setAttribute("aria-label", `${caption} – nagyítás`);
+      const img = document.createElement("img");
+      img.src = `referenciak/kepek/${filename.split("/").map(encodeURIComponent).join("/")}`;
+      img.alt = caption;
+      img.loading = "lazy";
+      img.addEventListener("error", () => figure.remove(), { once: true });
+      button.appendChild(img);
+      button.addEventListener("click", () => {
+        if (!lightbox) return;
+        const largeImage = lightbox.querySelector("img");
+        largeImage.src = img.src;
+        largeImage.alt = img.alt;
+        lightbox.classList.add("open");
+        lightbox.setAttribute("aria-hidden", "false");
+      });
+      const figcaption = document.createElement("figcaption");
+      figcaption.textContent = caption;
+      figure.append(button, figcaption);
+      photoGrid.appendChild(figure);
+    });
+    categories.hidden = true;
+    panel.hidden = false;
+    panel.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  categories.querySelectorAll("[data-category]").forEach(button => {
+    button.addEventListener("click", () => openCategory(button.dataset.category));
+  });
+  back?.addEventListener("click", () => {
+    panel.hidden = true;
+    categories.hidden = false;
+    categories.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  if (lightbox) {
+    const close = () => {
+      lightbox.classList.remove("open");
+      lightbox.setAttribute("aria-hidden", "true");
+      lightbox.querySelector("img").src = "";
+    };
+    lightbox.querySelector(".reference-lightbox-close")?.addEventListener("click", close);
+    lightbox.addEventListener("click", event => { if (event.target === lightbox) close(); });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && lightbox.classList.contains("open")) close();
+    });
+  }
 }
