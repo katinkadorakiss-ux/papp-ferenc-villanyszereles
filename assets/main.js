@@ -87,14 +87,27 @@ function initFadeIn() {
   items.forEach(item => observer.observe(item));
 }
 
+
+let cookieModalPreviousFocus = null;
+
 function openCookieSettings() {
   const modal = document.getElementById("cookieModal");
-  if (modal) {
-    modal.classList.add("open");
-    modal.setAttribute("aria-hidden", "false");
-  }
+  if (!modal) return;
+
+  cookieModalPreviousFocus = document.activeElement;
+
+  modal.classList.add("open");
+  modal.setAttribute("aria-hidden", "false");
+
+  const firstFocusable = modal.querySelector(
+    'button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+  );
+
+  firstFocusable?.focus();
 }
+
 window.openCookieSettings = openCookieSettings;
+
 
 function initCookieConsent() {
   const banner = document.getElementById("cookieBanner");
@@ -112,16 +125,21 @@ function initCookieConsent() {
   const hideBanner = () => { if (banner) banner.style.display = "none"; };
   const showBanner = () => { if (banner) banner.style.display = "block"; };
   const closeModal = () => {
-    if (modal) {
-      modal.classList.remove("open");
-      modal.setAttribute("aria-hidden", "true");
-    }
-  };
+  if (modal) {
+    modal.classList.remove("open");
+    modal.setAttribute("aria-hidden", "true");
+  }
+
+  if (cookieModalPreviousFocus instanceof HTMLElement) {
+    cookieModalPreviousFocus.focus();
+  }
+
+  cookieModalPreviousFocus = null;
+};
 
   function loadGA() {
-    // Add the actual GA4 Measurement ID only after the site owner confirms it.
-    const GA_ID = "G-XXXXXXX";
-    if (window.gaLoaded || GA_ID === "G-XXXXXXX") return;
+    const GA_ID = "G-GQM37WRFD0";
+    if (window.gaLoaded) return;
 
     const script = document.createElement("script");
     script.async = true;
@@ -184,8 +202,30 @@ function initCookieConsent() {
       if (event.target === modal) closeModal();
     });
     modal.addEventListener("keydown", event => {
-      if (event.key === "Escape") closeModal();
-    });
+  if (event.key === "Escape") {
+    closeModal();
+    return;
+  }
+
+  if (event.key !== "Tab") return;
+
+  const focusableElements = modal.querySelectorAll(
+    'button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+  );
+
+  const firstElement = focusableElements[0];
+  const lastElement = focusableElements[focusableElements.length - 1];
+
+  if (!firstElement || !lastElement) return;
+
+  if (event.shiftKey && document.activeElement === firstElement) {
+    event.preventDefault();
+    lastElement.focus();
+  } else if (!event.shiftKey && document.activeElement === lastElement) {
+    event.preventDefault();
+    firstElement.focus();
+  }
+});
   }
 }
 
@@ -241,9 +281,14 @@ function initQuoteForm() {
         success.scrollIntoView({ behavior: "smooth", block: "center" });
       }
 
-      if (typeof window.gtag === "function") {
-        window.gtag("event", "generate_lead", { form_name: "ajanlatkeres" });
-      }
+      if (
+  localStorage.getItem("cookieConsent") === "all" &&
+  typeof window.gtag === "function"
+) {
+  window.gtag("event", "generate_lead", {
+    form_name: "ajanlatkeres"
+  });
+}
     } catch (submissionError) {
       if (error) {
         error.textContent = "Hiba történt az elküldés során. Kérjük, próbálja újra, vagy hívjon minket telefonon.";
