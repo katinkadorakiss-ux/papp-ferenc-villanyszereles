@@ -894,3 +894,9 @@ input[type="checkbox"] { accent-color: var(--habanero); }
 .reference-lightbox-close { position:absolute; top:18px; right:24px; width:46px; height:46px; border:0; border-radius:50%; background:#fff; color:#111; font-size:32px; cursor:pointer; }
 @media (max-width:760px) { .reference-categories { grid-template-columns:1fr; } .reference-category { min-height:0; } .reference-photo-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; } }
 @media (max-width:460px) { .reference-photo-grid { grid-template-columns:1fr; } .reference-gallery-heading { align-items:flex-start; } }
+
+
+.card p,
+.card ul {
+  color: #111144;
+}
